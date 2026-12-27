@@ -399,7 +399,8 @@ describe('@berryae/mcp stdio integration tests', () => {
       assert.equal(catData.ok, true);
       assert.equal(catData.total_videos, 6141);
       assert.equal(catData.canonical_categories.length, 1);
-      assert.equal(lastUserAgent, 'berryae-mcp/0.1.0');
+      assert.equal(lastUserAgent, 'berryae-mcp/0.1.1');
+      assert.equal(conn.client.getServerVersion()?.version, '0.1.1');
 
       const searchRes = await conn.client.callTool({
         name: 'berryae_search',
@@ -580,5 +581,49 @@ describe('@berryae/mcp stdio integration tests', () => {
     } finally {
       await conn.close();
     }
+  });
+
+  test('Windows cross-platform path safety and homedir fallback (v0.1.1)', async () => {
+    const { resolveSafeOutputPath } = await import('../dist/tools.js');
+    const { resolveHomeDir, getCliConfigPath } = await import('../dist/config.js');
+    const { MCP_SERVER_VERSION, MCP_USER_AGENT } = await import('../dist/version.js');
+
+    assert.equal(MCP_SERVER_VERSION, '0.1.1');
+    assert.equal(MCP_USER_AGENT, 'berryae-mcp/0.1.1');
+
+    // Valid POSIX & Windows paths stay inside target directory
+    const validPosix = resolveSafeOutputPath('/tmp/berryae-out', 'clip_001.mp4', path.posix);
+    assert.equal(validPosix, '/tmp/berryae-out/clip_001.mp4');
+
+    const validWin = resolveSafeOutputPath('C:\\Users\\creator\\clips', 'clip_001.mp4', path.win32);
+    assert.equal(validWin, 'C:\\Users\\creator\\clips\\clip_001.mp4');
+
+    // Reject Windows-style parent traversal, POSIX traversal, drive-letter mismatch, and null bytes
+    const blockedCases = [
+      ['C:\\Users\\creator\\clips', '..\\outside.mp4', path.win32],
+      ['C:\\Users\\creator\\clips', '..\\..\\outside.mp4', path.win32],
+      ['C:\\Users\\creator\\clips', 'D:\\other-drive\\outside.mp4', path.win32],
+      ['C:\\Users\\creator\\clips', '..', path.win32],
+      ['/tmp/berryae-out', '..\\outside.mp4', path.posix],
+      ['/tmp/berryae-out', '../outside.mp4', path.posix],
+      ['/tmp/berryae-out', '/etc/passwd', path.posix],
+      ['/tmp/berryae-out', 'clip\0.mp4', path.posix],
+    ];
+    for (const [baseDir, candidate, pathMod] of blockedCases) {
+      assert.throws(
+        () => resolveSafeOutputPath(baseDir, candidate, pathMod),
+        (err) => err?.errorCode === 'PATH_TRAVERSAL_BLOCKED',
+        `Expected PATH_TRAVERSAL_BLOCKED for ${candidate}`
+      );
+    }
+
+    // Home directory resolution: honors explicit HOME, falls back cleanly to os.homedir()
+    assert.equal(resolveHomeDir({ HOME: '/custom/home' }), '/custom/home');
+    assert.equal(resolveHomeDir({ HOME: '' }), os.homedir());
+    assert.equal(resolveHomeDir({}), os.homedir());
+    assert.equal(
+      getCliConfigPath({}),
+      path.join(os.homedir(), '.berryae', 'config.json')
+    );
   });
 });

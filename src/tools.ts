@@ -115,16 +115,38 @@ export function sanitizeOutputStem(rawStem: string): string {
   return base;
 }
 
-export function resolveSafeOutputPath(outDirAbs: string, filename: string): string {
-  if (filename.includes('\0')) {
+export function resolveSafeOutputPath(
+  outDirAbs: string,
+  filename: string,
+  pathMod: Pick<typeof path, 'resolve' | 'relative' | 'isAbsolute' | 'sep'> = path
+): string {
+  if (!filename || filename.includes('\0')) {
     throw new BerryAeApiError('Filename contains an invalid null byte.', {
       errorCode: 'PATH_TRAVERSAL_BLOCKED',
-      guidance: 'Refusing to write to a path containing null bytes.',
+      guidance: 'Refusing to write to an empty path or a path containing null bytes.',
     });
   }
-  const resolved = path.resolve(outDirAbs, filename);
-  const expectedPrefix = outDirAbs.endsWith(path.sep) ? outDirAbs : `${outDirAbs}${path.sep}`;
-  if (!resolved.startsWith(expectedPrefix)) {
+  if (
+    filename === '..' ||
+    filename.startsWith('../') ||
+    filename.startsWith('..\\') ||
+    /^[a-zA-Z]:/.test(filename)
+  ) {
+    throw new BerryAeApiError(`Refusing to write outside target directory: ${filename}`, {
+      errorCode: 'PATH_TRAVERSAL_BLOCKED',
+      guidance: 'Resolved output path escaped output_dir.',
+    });
+  }
+  const resolved = pathMod.resolve(outDirAbs, filename);
+  const rel = pathMod.relative(outDirAbs, resolved);
+  if (
+    !rel ||
+    rel === '..' ||
+    rel.startsWith(`..${pathMod.sep}`) ||
+    rel.startsWith('../') ||
+    rel.startsWith('..\\') ||
+    pathMod.isAbsolute(rel)
+  ) {
     throw new BerryAeApiError(`Refusing to write outside target directory: ${filename}`, {
       errorCode: 'PATH_TRAVERSAL_BLOCKED',
       guidance: 'Resolved output path escaped output_dir.',

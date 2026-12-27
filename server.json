@@ -3,7 +3,7 @@
   "name": "io.github.berryae/mcp",
   "title": "BerryAE",
   "description": "Search, inspect, and download BerryAE commercial AI stock videos with berryae.sidecar.v1 JSON.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://berryae.com/docs",
   "repository": {
     "url": "https://github.com/berryae/berryae-mcp",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "@berryae/mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       },

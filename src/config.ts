@@ -26,10 +26,13 @@ export class ConfigError extends Error {
   }
 }
 
-export function getCliConfigPath(): string {
-  const envHome = process.env.HOME?.trim();
-  const baseHome = envHome || os.homedir();
-  return path.join(baseHome, '.berryae', 'config.json');
+export function resolveHomeDir(env: NodeJS.ProcessEnv = process.env): string {
+  const envHome = env.HOME?.trim();
+  return envHome || os.homedir();
+}
+
+export function getCliConfigPath(env: NodeJS.ProcessEnv = process.env): string {
+  return path.join(resolveHomeDir(env), '.berryae', 'config.json');
 }
 
 export function normalizeAndValidateBaseUrl(rawUrl: string): string {

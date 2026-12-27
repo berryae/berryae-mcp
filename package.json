@@ -1,6 +1,6 @@
 {
   "name": "@berryae/mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "io.github.berryae/mcp",
   "description": "Official local MCP server for BerryAE — search, inspect, and download commercial AI stock videos with berryae.sidecar.v1 metadata",
   "license": "MIT",
