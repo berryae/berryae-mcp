@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.berryae/mcp",
+  "title": "BerryAE",
+  "description": "Search, inspect, and download BerryAE commercial AI stock videos with berryae.sidecar.v1 JSON.",
+  "version": "0.1.0",
+  "websiteUrl": "https://berryae.com/docs",
+  "repository": {
+    "url": "https://github.com/berryae/berryae-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@berryae/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BERRYAE_API_KEY",
+          "description": "Personal BerryAE API key from https://berryae.com/account#api-keys. Optional for catalog search/inspect; required for downloads and account quota.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "BERRYAE_OUT_DIR",
+          "description": "Default local directory for downloaded .mp4 clips and berryae.sidecar.v1 .json sidecars.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "filepath"
+        }
+      ]
+    }
+  ]
+}

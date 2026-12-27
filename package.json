@@ -1,0 +1,56 @@
+{
+  "name": "@berryae/mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.berryae/mcp",
+  "description": "Official local MCP server for BerryAE — search, inspect, and download commercial AI stock videos with berryae.sidecar.v1 metadata",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "berryae-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/berryae/berryae-mcp.git"
+  },
+  "homepage": "https://berryae.com/docs",
+  "bugs": {
+    "url": "https://github.com/berryae/berryae-mcp/issues"
+  },
+  "keywords": [
+    "berryae",
+    "mcp",
+    "model-context-protocol",
+    "stock-video",
+    "ai-video",
+    "video-agents",
+    "sidecar",
+    "stdio"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
